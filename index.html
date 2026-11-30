@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transmissão P2P — compartilhe sua tela sem servidor</title>
+<meta name="description" content="Aplicativo desktop para compartilhar a tela direto entre os computadores. Sem servidor, sem abrir portas, sem código.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%234F46E5'/><text x='50' y='68' font-size='52' text-anchor='middle'>📡</text></svg>">
+<style>
+  :root{
+    --bg:#0F1115; --card:#1A1C23; --line:#2D303A; --line2:#3A3E4A;
+    --fg:#FFFFFF; --mut:#94A3B8; --mut2:#64748B;
+    --acc1:#4F46E5; --acc2:#6366F1; --ok:#22C55E;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:
+      radial-gradient(1000px 460px at 50% -10%, rgba(79,70,229,.22), transparent 70%),
+      var(--bg);
+    color:var(--fg);
+    font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1020px;margin:0 auto;padding:0 22px}
+  a{color:var(--acc2);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  header{display:flex;align-items:center;gap:12px;padding:22px 0}
+  .mark{
+    width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:17px;
+    background:linear-gradient(135deg,var(--acc1),var(--acc2));box-shadow:0 6px 18px rgba(79,70,229,.4);
+  }
+  header .name{font-weight:700;font-size:17px;letter-spacing:-.2px}
+  header .grow{flex:1}
+  header .gh{font-size:13.5px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+  header .gh:hover{color:#fff;text-decoration:none;border-color:var(--line2)}
+
+  .hero{padding:56px 0 36px;text-align:center}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);
+    border:1px solid var(--line);background:rgba(26,28,35,.7);border-radius:999px;padding:6px 14px;margin-bottom:22px;
+  }
+  .badge i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px rgba(34,197,94,.8)}
+  h1{font-size:clamp(30px,4.6vw,50px);line-height:1.1;letter-spacing:-1.2px;margin:0 0 18px;font-weight:800}
+  h1 span{background:linear-gradient(120deg,#8B8CF7,#C4B5FD);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{max-width:640px;margin:0 auto 34px;color:var(--mut);font-size:18px}
+
+  .dl{
+    display:inline-flex;align-items:center;gap:12px;padding:17px 30px;border-radius:13px;
+    background:linear-gradient(135deg,var(--acc1),var(--acc2));color:#fff;font-weight:700;font-size:17px;
+    box-shadow:0 14px 34px rgba(79,70,229,.42);transition:transform .15s, box-shadow .15s, filter .15s;
+  }
+  .dl:hover{filter:brightness(1.08);box-shadow:0 18px 40px rgba(79,70,229,.5);text-decoration:none;transform:translateY(-1px)}
+  .dl small{display:block;font-weight:500;font-size:12.5px;opacity:.85;margin-top:1px}
+  .dl .ico{font-size:22px}
+  .meta{color:var(--mut2);font-size:13px;margin-top:14px}
+  .meta b{color:var(--mut)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:56px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .card .ic{font-size:22px;margin-bottom:10px}
+  .card h3{margin:0 0 6px;font-size:15.5px}
+  .card p{margin:0;color:var(--mut);font-size:14px}
+
+  h2{font-size:24px;letter-spacing:-.4px;margin:0 0 8px}
+  .steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:20px 0 46px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;position:relative}
+  .step:before{
+    counter-increment:s;content:counter(s);
+    display:grid;place-items:center;width:28px;height:28px;border-radius:8px;margin-bottom:12px;
+    background:rgba(99,102,241,.16);color:#C7D2FE;font-size:13px;font-weight:700;
+  }
+  .step h3{margin:0 0 6px;font-size:15px}
+  .step p{margin:0;color:var(--mut);font-size:14px}
+
+  .note{
+    background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc2);
+    border-radius:12px;padding:16px 18px;color:var(--mut);font-size:14px;margin:0 0 46px;
+  }
+  .note b{color:var(--fg)}
+
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut2);font-size:13px;text-align:center}
+  code{background:#0B0E14;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.9em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark">📡</div>
+    <div class="name">Transmissão P2P</div>
+    <div class="grow"></div>
+    <a class="gh" id="repo-link" href="https://github.com/carlossaldanha/transmissao-p2p" target="_blank" rel="noopener">GitHub</a>
+  </header>
+
+  <section class="hero">
+    <span class="badge"><i></i> Windows 10 / 11 · 64 bits · portátil</span>
+    <h1>Compartilhe sua tela<br><span>direto entre os computadores</span></h1>
+    <p class="sub">Um aplicativo desktop que conecta você e quem vai assistir sem servidor,
+      sem abrir portas no roteador e sem digitar código nenhum.</p>
+
+    <a class="dl" id="download" href="https://github.com/carlossaldanha/transmissao-p2p/releases/latest/download/Transmissao-P2P-windows-x64.zip">
+      <span class="ico">⬇</span>
+      <span>Baixar para Windows<small>ZIP · ~150 MB · sem instalação</small></span>
+    </a>
+    <div class="meta">Versão <b id="ver">1.0.0</b> · não precisa de conta nem de instalador</div>
+  </section>
+
+  <div class="grid">
+    <div class="card"><div class="ic">🔒</div><h3>Sem servidor</h3>
+      <p>A tela vai direto de um PC para o outro, criptografada (WebRTC/DTLS). Nada da sua tela passa por servidor.</p></div>
+    <div class="card"><div class="ic">🚪</div><h3>Sem abrir portas</h3>
+      <p>Nada de port forwarding nem IP fixo. Só o “aperto de mão” usa um relay público.</p></div>
+    <div class="card"><div class="ic">🫂</div><h3>Sem código</h3>
+      <p>Quem abre o app já está na mesma sala. É só clicar em “Compartilhar minha tela”.</p></div>
+    <div class="card"><div class="ic">⚙️</div><h3>Qualidade e FPS</h3>
+      <p>Nativo, 1440p, 1080p ou 720p; 15, 30 ou 60 quadros. Ajuste ao vivo, mesmo transmitindo.</p></div>
+    <div class="card"><div class="ic">🔍</div><h3>Zoom no ponteiro</h3>
+      <p>Rolagem do mouse amplia no ponto exato do cursor. Arraste para mover a imagem.</p></div>
+    <div class="card"><div class="ic">⏺️</div><h3>Gravação</h3>
+      <p>Grave a transmissão em vídeo com um clique. Pause quando quiser, sem encerrar.</p></div>
+  </div>
+
+  <h2>Como usar</h2>
+  <div class="steps">
+    <div class="step"><h3>Baixe e extraia</h3><p>Descompacte o ZIP em qualquer pasta. Não há instalador.</p></div>
+    <div class="step"><h3>Abra o app</h3><p>Execute <code>Transmissao P2P.exe</code>. Você já entra na sala automaticamente.</p></div>
+    <div class="step"><h3>Compartilhe</h3><p>Clique em “Compartilhar minha tela”. Quem estiver com o app aberto vê na hora.</p></div>
+  </div>
+
+  <p class="note"><b>Antes de baixar:</b> por ser um app independente (sem assinatura digital paga),
+    o Windows pode exibir um aviso do SmartScreen na primeira execução — clique em
+    <b>“Mais informações” → “Executar assim mesmo”</b>. O código é aberto no repositório.</p>
+
+  <footer>
+    Feito com Electron + WebRTC · <a id="repo-link2" href="https://github.com/carlossaldanha/transmissao-p2p" target="_blank" rel="noopener">código no GitHub</a>
+  </footer>
+</div>
+</body>
+</html>
