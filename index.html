@@ -3,138 +3,429 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transmissão P2P — compartilhe sua tela sem servidor</title>
-<meta name="description" content="Aplicativo desktop para compartilhar a tela direto entre os computadores. Sem servidor, sem abrir portas, sem código.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%234F46E5'/><text x='50' y='68' font-size='52' text-anchor='middle'>📡</text></svg>">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08090B">
+<title>z3r0 P2P Share — sua tela e seus arquivos, de PC para PC</title>
+<meta name="description" content="Transmita a tela e envie arquivos direto de um PC para o outro. Sem servidor, sem abrir portas no roteador, sem conta. Aplicativo para Windows 10/11.">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNiIgZmlsbD0iIzBEMEYxMiIvPjxyZWN0IHg9IjQuMiIgeT0iNC40IiB3aWR0aD0iOS42IiBoZWlnaHQ9IjgiIHJ4PSIyLjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0VDRUVGMSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cmVjdCB4PSIxMi40IiB5PSIxMi4yIiB3aWR0aD0iNy42IiBoZWlnaHQ9IjcuNiIgcng9IjIuNCIgZmlsbD0iIzNERTBBMCIvPjxwYXRoIGQ9Ik0xMCAxMi4yYy42IDEuNCAxLjkgMi4yIDMuNCAyLjQiIHN0cm9rZT0iI0VDRUVGMSIgc3Ryb2tlLXdpZHRoPSIxLjQiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC41Ii8+PC9zdmc+">
 <style>
   :root{
-    --bg:#0F1115; --card:#1A1C23; --line:#2D303A; --line2:#3A3E4A;
-    --fg:#FFFFFF; --mut:#94A3B8; --mut2:#64748B;
-    --acc1:#4F46E5; --acc2:#6366F1; --ok:#22C55E;
+    --bg:#08090B; --card:#0D0F12; --card2:#111417; --inset:#060709;
+    --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.13);
+    --fg:#ECEEF1; --mut:#98A0AA; --mut2:#69707A;
+    --signal:#3DE0A0; --signalInk:#05150F;
+    --r:10px; --r-lg:14px;
+    --ease:cubic-bezier(.16,1,.3,1); --fast:120ms; --mid:200ms;
+    --maxw:1080px;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;scroll-padding-top:74px;-webkit-text-size-adjust:100%}
   body{
-    margin:0;background:
-      radial-gradient(1000px 460px at 50% -10%, rgba(79,70,229,.22), transparent 70%),
-      var(--bg);
-    color:var(--fg);
-    font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    -webkit-font-smoothing:antialiased;
+    margin:0;background:var(--bg);color:var(--fg);
+    font:15px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
   }
-  .wrap{max-width:1020px;margin:0 auto;padding:0 22px}
-  a{color:var(--acc2);text-decoration:none}
-  a:hover{text-decoration:underline}
+  a{color:inherit}
+  h1,h2,h3{margin:0;letter-spacing:-.02em}
+  p{margin:0}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+  .lbl{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mut2)}
+  .ico{width:22px;height:22px;display:block;flex:0 0 auto}
+  .sprite{position:absolute;width:0;height:0;overflow:hidden}
 
-  header{display:flex;align-items:center;gap:12px;padding:22px 0}
-  .mark{
-    width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:17px;
-    background:linear-gradient(135deg,var(--acc1),var(--acc2));box-shadow:0 6px 18px rgba(79,70,229,.4);
+  /* ---------- botões ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    height:46px;padding:0 20px;border-radius:var(--r);
+    font-size:14.5px;font-weight:600;text-decoration:none;white-space:nowrap;
+    border:1px solid transparent;cursor:pointer;
+    transition:transform var(--fast),background var(--fast),color var(--fast),border-color var(--fast);
   }
-  header .name{font-weight:700;font-size:17px;letter-spacing:-.2px}
-  header .grow{flex:1}
-  header .gh{font-size:13.5px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
-  header .gh:hover{color:#fff;text-decoration:none;border-color:var(--line2)}
+  .btn svg{width:17px;height:17px}
+  .btn:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+  .btn-primary{background:#FFF;color:#08090B;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(0,0,0,.55)}
+  .btn-primary:active{transform:translateY(0) scale(.99)}
+  .btn-secondary{background:transparent;color:var(--fg);border-color:var(--line2)}
+  .btn-secondary:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.24)}
+  .btn-secondary:active{transform:scale(.99)}
+  .btn-sm{height:34px;padding:0 13px;font-size:12.5px;border-radius:8px}
 
-  .hero{padding:56px 0 36px;text-align:center}
-  .badge{
-    display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);
-    border:1px solid var(--line);background:rgba(26,28,35,.7);border-radius:999px;padding:6px 14px;margin-bottom:22px;
+  /* ---------- header ---------- */
+  .site-head{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+  .head-inner{display:flex;align-items:center;gap:14px;height:58px}
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .logo .mark{
+    width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    background:var(--card2);border:1px solid var(--line2);color:var(--fg);
   }
-  .badge i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px rgba(34,197,94,.8)}
-  h1{font-size:clamp(30px,4.6vw,50px);line-height:1.1;letter-spacing:-1.2px;margin:0 0 18px;font-weight:800}
-  h1 span{background:linear-gradient(120deg,#8B8CF7,#C4B5FD);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .sub{max-width:640px;margin:0 auto 34px;color:var(--mut);font-size:18px}
-
-  .dl{
-    display:inline-flex;align-items:center;gap:12px;padding:17px 30px;border-radius:13px;
-    background:linear-gradient(135deg,var(--acc1),var(--acc2));color:#fff;font-weight:700;font-size:17px;
-    box-shadow:0 14px 34px rgba(79,70,229,.42);transition:transform .15s, box-shadow .15s, filter .15s;
+  .logo .mark svg{width:18px;height:18px;display:block}
+  .logo b{font-size:14px;font-weight:600;letter-spacing:-.01em}
+  .logo .app-tag{color:var(--mut2);font-weight:500;font-size:13px}
+  .top-nav{margin-left:auto;display:flex;align-items:center;gap:4px}
+  .top-nav a{
+    color:var(--mut);text-decoration:none;font-size:13px;font-weight:500;
+    padding:8px 12px;border-radius:8px;transition:color var(--fast),background var(--fast);
   }
-  .dl:hover{filter:brightness(1.08);box-shadow:0 18px 40px rgba(79,70,229,.5);text-decoration:none;transform:translateY(-1px)}
-  .dl small{display:block;font-weight:500;font-size:12.5px;opacity:.85;margin-top:1px}
-  .dl .ico{font-size:22px}
-  .meta{color:var(--mut2);font-size:13px;margin-top:14px}
-  .meta b{color:var(--mut)}
+  .top-nav a:hover{color:var(--fg);background:rgba(255,255,255,.05)}
+  .top-nav a:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:56px 0}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-  .card .ic{font-size:22px;margin-bottom:10px}
-  .card h3{margin:0 0 6px;font-size:15.5px}
-  .card p{margin:0;color:var(--mut);font-size:14px}
-
-  h2{font-size:24px;letter-spacing:-.4px;margin:0 0 8px}
-  .steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:20px 0 46px}
-  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;position:relative}
-  .step:before{
-    counter-increment:s;content:counter(s);
-    display:grid;place-items:center;width:28px;height:28px;border-radius:8px;margin-bottom:12px;
-    background:rgba(99,102,241,.16);color:#C7D2FE;font-size:13px;font-weight:700;
+  /* ---------- hero ---------- */
+  .hero{position:relative;border-bottom:1px solid var(--line);overflow:hidden}
+  .hero::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(90% 120% at 88% -30%, rgba(255,255,255,.045), transparent 60%),
+      radial-gradient(60% 90% at 0% 0%, rgba(255,255,255,.02), transparent 55%);
   }
-  .step h3{margin:0 0 6px;font-size:15px}
-  .step p{margin:0;color:var(--mut);font-size:14px}
-
-  .note{
-    background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc2);
-    border-radius:12px;padding:16px 18px;color:var(--mut);font-size:14px;margin:0 0 46px;
+  .hero-inner{position:relative;padding:78px 20px 60px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:9px;height:30px;padding:0 13px 0 11px;
+    border-radius:999px;border:1px solid var(--line2);background:var(--card);
+    font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--mut);
   }
-  .note b{color:var(--fg)}
+  .eyebrow .dot{
+    width:7px;height:7px;border-radius:50%;background:var(--signal);
+    box-shadow:0 0 0 3px rgba(61,224,160,.16);animation:pulse 2.6s var(--ease) infinite;
+  }
+  h1.title{
+    margin-top:20px;font-size:clamp(34px,6.4vw,58px);font-weight:700;
+    line-height:1.03;letter-spacing:-.035em;
+  }
+  h1.title .zero{color:var(--signal)}
+  .hero-sub{margin-top:20px;max-width:600px;font-size:clamp(15px,2.2vw,18px);color:var(--mut);line-height:1.62}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+  .hero-meta{margin-top:24px;font-size:12.5px;color:var(--mut2);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+  .hero-meta .sep{color:var(--line2)}
+  .hero-meta b{color:var(--mut);font-weight:500}
 
-  footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut2);font-size:13px;text-align:center}
-  code{background:#0B0E14;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.9em}
+  /* ---------- seções ---------- */
+  section.block{padding:66px 0;border-bottom:1px solid var(--line)}
+  .sec-head{max-width:660px;margin-bottom:30px}
+  .sec-head .lbl{display:block;margin-bottom:11px}
+  .sec-head h2{font-size:clamp(22px,3.4vw,29px);font-weight:700;line-height:1.16}
+  .sec-head p{margin-top:11px;color:var(--mut);font-size:15px}
+
+  /* ---------- spotlight (H.264) ---------- */
+  .spot{
+    background:var(--inset);border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:26px;display:grid;grid-template-columns:1.2fr auto;gap:26px 44px;align-items:center;
+  }
+  .spot .ico{color:var(--signal);margin-bottom:14px}
+  .spot h3{font-size:19px;font-weight:650}
+  .spot p{margin-top:9px;color:var(--mut);font-size:14px;max-width:440px;line-height:1.6}
+  .metric{display:flex;align-items:center;gap:20px;padding:6px 4px}
+  .mcol{display:flex;flex-direction:column;gap:3px;min-width:96px}
+  .mval{font-size:40px;font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .mval b{font-weight:700}
+  .mval.old{color:var(--mut2)}
+  .mval.new{color:var(--signal)}
+  .mcap{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut2)}
+  .marrow{width:34px;height:34px;color:var(--line2);flex:0 0 auto}
+  .spot-note{grid-column:1/-1;font-size:12px;color:var(--mut2);border-top:1px solid var(--line);padding-top:14px}
+
+  /* ---------- grade de recursos ---------- */
+  .bento{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    padding:22px;display:flex;flex-direction:column;gap:12px;
+    transition:border-color var(--mid),background var(--mid),transform var(--mid);
+  }
+  .card:hover{border-color:var(--line2);background:var(--card2);transform:translateY(-2px)}
+  .card .ico{color:var(--fg);transition:color var(--mid)}
+  .card:hover .ico{color:var(--signal)}
+  .card h3{font-size:15.5px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+  .card p{color:var(--mut);font-size:13.5px;line-height:1.6}
+  .b7{grid-column:span 7}
+  .b5{grid-column:span 5}
+  .b4{grid-column:span 4}
+  .b12{grid-column:span 12}
+  .dropzone{
+    margin-top:auto;border:1.5px dashed var(--line2);border-radius:var(--r);background:var(--inset);
+    display:flex;align-items:center;gap:12px;padding:16px 18px;color:var(--mut2);
+    font-size:12.5px;font-weight:500;
+  }
+  .dropzone svg{width:20px;height:20px;color:var(--mut)}
+  .upd{flex-direction:row;align-items:center;gap:24px;flex-wrap:wrap}
+  .upd-main{display:flex;gap:14px;align-items:flex-start;flex:1;min-width:260px}
+  .upd-main .ico{margin-top:1px}
+  .upd-vis{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+  .ubar{width:150px;height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+  .ubar i{display:block;height:100%;width:72%;border-radius:99px;background:var(--signal)}
+  .upd-vis span{font-size:11.5px;color:var(--mut2);font-variant-numeric:tabular-nums}
+
+  /* ---------- como funciona ---------- */
+  .how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;counter-reset:step}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+  .step .n{
+    width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    background:var(--inset);border:1px solid var(--line2);color:var(--signal);
+    font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:16px;
+  }
+  .step h3{font-size:15.5px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+  .step p{margin-top:9px;color:var(--mut);font-size:13.5px;line-height:1.6}
+
+  /* ---------- rodapé ---------- */
+  .site-foot{border-top:1px solid var(--line);background:var(--inset);padding:34px 0}
+  .foot-inner{display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap}
+  .foot-brand{display:flex;align-items:center;gap:10px}
+  .foot-brand .mark{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line2);color:var(--fg)}
+  .foot-brand .mark svg{width:17px;height:17px}
+  .foot-brand b{font-size:13.5px;font-weight:600}
+  .foot-brand small{display:block;color:var(--mut2);font-size:12px;font-weight:400}
+  .foot-links{display:flex;gap:6px;flex-wrap:wrap}
+  .foot-links a{
+    color:var(--mut);text-decoration:none;font-size:13px;font-weight:500;
+    padding:8px 12px;border-radius:8px;transition:color var(--fast),background var(--fast);
+  }
+  .foot-links a:hover{color:var(--fg);background:rgba(255,255,255,.05)}
+  .foot-links a:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+  .foot-legal{width:100%;border-top:1px solid var(--line);margin-top:8px;padding-top:18px;color:var(--mut2);font-size:12.5px}
+
+  /* ---------- movimento ---------- */
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,224,160,.22)}70%{box-shadow:0 0 0 7px rgba(61,224,160,0)}100%{box-shadow:0 0 0 0 rgba(61,224,160,0)}}
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+  .stagger>*{opacity:0;transform:translateY(12px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+  .stagger.in>*{opacity:1;transform:none}
+  .stagger.in>*:nth-child(1){transition-delay:0ms}
+  .stagger.in>*:nth-child(2){transition-delay:60ms}
+  .stagger.in>*:nth-child(3){transition-delay:120ms}
+  .stagger.in>*:nth-child(4){transition-delay:180ms}
+  .stagger.in>*:nth-child(5){transition-delay:240ms}
+  .stagger.in>*:nth-child(6){transition-delay:300ms}
+
+  /* ---------- responsivo ---------- */
+  @media (max-width:900px){
+    .spot{grid-template-columns:1fr;gap:22px}
+    .metric{gap:16px}
+    .how-grid{grid-template-columns:1fr}
+    .b7,.b5{grid-column:span 12}
+    .b4{grid-column:span 6}
+  }
+  @media (max-width:640px){
+    .logo .app-tag{display:none}
+    .top-nav a{padding:8px 9px}
+    .hero-inner{padding:60px 20px 48px}
+    section.block{padding:52px 0}
+    .b4{grid-column:span 12}
+    h1.title{letter-spacing:-.03em}
+    .mval{font-size:34px}
+    .upd-vis .ubar{width:110px}
+  }
+  @media (max-width:400px){
+    .wrap{padding:0 15px}
+    .hero-inner{padding:48px 15px 42px}
+    .btn{height:44px;padding:0 16px;font-size:14px}
+    .card{padding:18px}
+    .metric{gap:12px}
+    .mcol{min-width:80px}
+    .mval{font-size:30px}
+    .top-nav a{padding:7px 7px;font-size:12.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+    .reveal,.stagger>*{opacity:1;transform:none}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="mark">📡</div>
-    <div class="name">Transmissão P2P</div>
-    <div class="grow"></div>
-    <a class="gh" id="repo-link" href="https://github.com/carlossaldanha/transmissao-p2p" target="_blank" rel="noopener">GitHub</a>
-  </header>
+<svg class="sprite" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-brand" viewBox="0 0 24 24">
+    <rect x="3" y="3.2" width="10.4" height="8.6" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <rect x="12.4" y="12.2" width="8.6" height="8.6" rx="2.6" fill="var(--signal)"/>
+    <path d="M9.6 12.1c.7 1.5 2 2.4 3.6 2.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".45"/>
+  </symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M13.4 2.8L4.6 13.6h6.2l-.6 7.6 8.8-10.8h-6.2z"/></symbol>
+  <symbol id="i-window" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.6" y="6.4" width="13.4" height="11" rx="2"/><path d="M19.4 3.6v12.8"/><path d="M6.2 10.2h6"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.4H4.4V9M15 4.4h4.6V9M15 19.6h4.6V15M9 19.6H4.4V15"/></symbol>
+  <symbol id="i-record" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="7.4"/><circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-update" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.4V5.2M6.6 10.4L12 5l5.4 5.4"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="3.4" stroke-dasharray="3.4 2.8"/><path d="M12 7.4v6.6"/><path d="M8.9 11l3.1 3.1L15.1 11"/></symbol>
+  <symbol id="i-nosrv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8"/><path d="M12 3.6c-2.5 2.3-2.5 14.5 0 16.8M12 3.6c2.5 2.3 2.5 14.5 0 16.8"/><path d="M6.4 5.6l11.2 12.8"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6v11.2M7.4 10.2 12 14.8l4.6-4.6"/><path d="M5 19.4h14"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19.4c-4 1.2-4-2.1-5.6-2.6m11.2 5v-3.1a2.7 2.7 0 0 0-.7-2.1c2.4-.3 4.9-1.2 4.9-5.4a4.2 4.2 0 0 0-1.2-2.9 3.9 3.9 0 0 0-.1-2.9s-.9-.3-3 .1a10.3 10.3 0 0 0-5.4 0c-2.1-.4-3-.1-3-.1a3.9 3.9 0 0 0-.1 2.9A4.2 4.2 0 0 0 5.4 9c0 4.2 2.5 5.1 4.9 5.4a2.7 2.7 0 0 0-.7 2.1v3.6"/></symbol>
+</defs></svg>
 
-  <section class="hero">
-    <span class="badge"><i></i> Windows 10 / 11 · 64 bits · portátil</span>
-    <h1>Compartilhe sua tela<br><span>direto entre os computadores</span></h1>
-    <p class="sub">Um aplicativo desktop que conecta você e quem vai assistir sem servidor,
-      sem abrir portas no roteador e sem digitar código nenhum.</p>
-
-    <a class="dl" id="download" href="https://github.com/carlossaldanha/transmissao-p2p/releases/latest/download/Transmissao-P2P-windows-x64.zip">
-      <span class="ico">⬇</span>
-      <span>Baixar para Windows<small>ZIP · ~150 MB · sem instalação</small></span>
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="logo" href="#top" aria-label="z3r0 P2P Share — início">
+      <span class="mark"><svg aria-hidden="true"><use href="#i-brand"/></svg></span>
+      <b>z3r0 P2P Share</b>
+      <span class="app-tag">· Windows</span>
     </a>
-    <div class="meta">Versão <b id="ver">1.3.0</b> · não precisa de conta nem de instalador</div>
+    <nav class="top-nav" aria-label="Navegação principal">
+      <a href="#recursos">Recursos</a>
+      <a href="#como">Como funciona</a>
+      <a href="https://github.com/carlossaldanha/transmissao-p2p">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <span class="eyebrow"><span class="dot" aria-hidden="true"></span>P2P direto · sem servidor, sem conta</span>
+      <h1 class="title">z3r0 <span class="zero">P2P</span> Share</h1>
+      <p class="hero-sub">Sua tela e seus arquivos indo direto de um PC para o outro. Sem servidor, sem abrir portas, sem conta.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://github.com/carlossaldanha/transmissao-p2p/releases/latest/download/z3r0-P2P-Share-windows-x64.zip">
+          <svg aria-hidden="true"><use href="#i-dl"/></svg>Baixar para Windows
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/carlossaldanha/transmissao-p2p">
+          <svg aria-hidden="true"><use href="#i-gh"/></svg>Ver no GitHub
+        </a>
+      </div>
+      <p class="hero-meta">
+        <b>Versão 1.4.0</b><span class="sep">·</span>Windows 10/11 64 bits<span class="sep">·</span>~160 MB<span class="sep">·</span>sem instalador
+      </p>
+    </div>
   </section>
 
-  <div class="grid">
-    <div class="card"><div class="ic">🔒</div><h3>Sem servidor</h3>
-      <p>A tela vai direto de um PC para o outro, criptografada (WebRTC/DTLS). Nada da sua tela passa por servidor.</p></div>
-    <div class="card"><div class="ic">🚪</div><h3>Sem abrir portas</h3>
-      <p>Nada de port forwarding nem IP fixo. Só o “aperto de mão” usa um relay público.</p></div>
-    <div class="card"><div class="ic">🫂</div><h3>Sem código</h3>
-      <p>Quem abre o app já está na mesma sala. É só clicar em “Compartilhar minha tela”.</p></div>
-    <div class="card"><div class="ic">⚙️</div><h3>Qualidade e FPS</h3>
-      <p>Nativo, 1440p, 1080p ou 720p; 15, 30 ou 60 quadros. Ajuste ao vivo, mesmo transmitindo.</p></div>
-    <div class="card"><div class="ic">🔍</div><h3>Zoom no ponteiro</h3>
-      <p>Rolagem do mouse amplia no ponto exato do cursor. Arraste para mover a imagem.</p></div>
-    <div class="card"><div class="ic">⏺️</div><h3>Gravação</h3>
-      <p>Grave a transmissão em vídeo com um clique. Pause quando quiser, sem encerrar.</p></div>
+  <!-- ============ RECURSOS ============ -->
+  <section class="block" id="recursos">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="lbl">Recursos</span>
+        <h2>Feito para transmitir de verdade entre dois computadores</h2>
+        <p>Sem configurar rede, sem conta em serviço nenhum. Abra o aplicativo nos dois PCs e a conexão é direta.</p>
+      </div>
+
+      <article class="spot reveal" aria-labelledby="spot-h">
+        <div class="spot-txt">
+          <svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg>
+          <h3 id="spot-h">H.264 no encoder de hardware</h3>
+          <p>O vídeo é codificado na GPU do seu PC, não na CPU. Onde a codificação por software engasgava, agora a imagem roda lisa — inclusive em telas ultrawide.</p>
+        </div>
+        <div class="metric" role="img" aria-label="Passou de 3 para 21 frames por segundo numa tela de 3440 por 1440">
+          <div class="mcol">
+            <span class="mval old"><b>3</b> fps</span>
+            <span class="mcap">antes · software</span>
+          </div>
+          <svg class="marrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.2 6.2 19 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="mcol">
+            <span class="mval new"><b>21</b> fps</span>
+            <span class="mcap">agora · H.264 no hardware</span>
+          </div>
+        </div>
+        <p class="spot-note">Medido numa tela 3440×1440: de 3 fps para 21 fps com a codificação no encoder de hardware.</p>
+      </article>
+
+      <div class="bento stagger reveal" style="margin-top:12px">
+        <article class="card b7">
+          <svg class="ico" aria-hidden="true"><use href="#i-drop"/></svg>
+          <h3>Envio de arquivos por arrastar e soltar</h3>
+          <p>Arraste um arquivo para a janela do aplicativo e ele segue direto para o outro PC, pelo mesmo canal P2P da tela.</p>
+          <div class="dropzone" aria-hidden="true">
+            <svg><use href="#i-drop"/></svg>
+            <span>Solte os arquivos aqui</span>
+          </div>
+        </article>
+
+        <article class="card b5">
+          <svg class="ico" aria-hidden="true"><use href="#i-nosrv"/></svg>
+          <h3>Sem servidor e sem abrir portas</h3>
+          <p>A tela e os arquivos vão de um computador ao outro direto (WebRTC). Você não abre porta no roteador nem depende de um servidor para transmitir.</p>
+        </article>
+
+        <article class="card b4">
+          <svg class="ico" aria-hidden="true"><use href="#i-window"/></svg>
+          <h3>Tela inteira ou só uma janela</h3>
+          <p>Compartilhe o monitor completo ou apenas uma janela específica — útil para mostrar só um jogo, um slide ou um programa.</p>
+        </article>
+
+        <article class="card b4">
+          <svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg>
+          <h3>Recebe em tela cheia com zoom no ponteiro</h3>
+          <p>Quem assiste pode abrir em tela cheia e dar zoom com a roda do mouse. A imagem amplia ancorada no ponto do ponteiro.</p>
+        </article>
+
+        <article class="card b4">
+          <svg class="ico" aria-hidden="true"><use href="#i-record"/></svg>
+          <h3>Gravação da sessão</h3>
+          <p>Grave a transmissão direto pelo aplicativo e salve o vídeo no seu computador quando terminar.</p>
+        </article>
+
+        <article class="card b12 upd">
+          <div class="upd-main">
+            <svg class="ico" aria-hidden="true"><use href="#i-update"/></svg>
+            <div>
+              <h3>Atualização dentro do próprio aplicativo</h3>
+              <p>Quando sai uma versão nova, o próprio app baixa, substitui a pasta atual e reabre sozinho. Sem baixar nada de novo nem reinstalar.</p>
+            </div>
+          </div>
+          <div class="upd-vis" aria-hidden="true">
+            <span class="ubar"><i></i></span>
+            <span>v1.4.0</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMO FUNCIONA ============ -->
+  <section class="block" id="como">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="lbl">Como funciona</span>
+        <h2>Três passos, uma vez só</h2>
+        <p>Não há cadastro nem painel de configuração. É abrir, digitar o mesmo código e pronto.</p>
+      </div>
+      <div class="how-grid stagger reveal">
+        <article class="step">
+          <span class="n">01</span>
+          <h3>Baixe e abra nos dois PCs</h3>
+          <p>O mesmo arquivo nos dois computadores. Não precisa instalar nada — só extrair e abrir.</p>
+        </article>
+        <article class="step">
+          <span class="n">02</span>
+          <h3>Digite o código da sala uma vez</h3>
+          <p>Use o mesmo código nos dois lados. Ele fica salvo, então nas próximas vezes é só abrir.</p>
+        </article>
+        <article class="step">
+          <span class="n">03</span>
+          <h3>A tela e os arquivos aparecem sozinhos</h3>
+          <p>A conexão é direta entre os computadores. O vídeo e os arquivos vão de um para o outro, sem servidor no meio.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <span class="mark"><svg aria-hidden="true"><use href="#i-brand"/></svg></span>
+      <span><b>z3r0 P2P Share</b><small>Transmissão de tela e arquivos entre PCs</small></span>
+    </div>
+    <nav class="foot-links" aria-label="Links do projeto">
+      <a href="https://github.com/carlossaldanha/transmissao-p2p">GitHub</a>
+      <a href="https://github.com/carlossaldanha/transmissao-p2p/releases">Releases</a>
+    </nav>
+    <p class="foot-legal">Windows 10/11 64 bits · versão 1.4.0 · sem instalador</p>
   </div>
+</footer>
 
-  <h2>Como usar</h2>
-  <div class="steps">
-    <div class="step"><h3>Baixe e extraia</h3><p>Descompacte o ZIP em qualquer pasta. Não há instalador.</p></div>
-    <div class="step"><h3>Abra o app</h3><p>Execute <code>Transmissao P2P.exe</code>. Você já entra na sala automaticamente.</p></div>
-    <div class="step"><h3>Compartilhe</h3><p>Clique em “Compartilhar minha tela”. Quem estiver com o app aberto vê na hora.</p></div>
-  </div>
-
-  <p class="note"><b>Antes de baixar:</b> por ser um app independente (sem assinatura digital paga),
-    o Windows pode exibir um aviso do SmartScreen na primeira execução — clique em
-    <b>“Mais informações” → “Executar assim mesmo”</b>. O código é aberto no repositório.</p>
-
-  <footer>
-    Feito com Electron + WebRTC · <a id="repo-link2" href="https://github.com/carlossaldanha/transmissao-p2p" target="_blank" rel="noopener">código no GitHub</a>
-  </footer>
-</div>
+<script>
+(function () {
+  var els = document.querySelectorAll('.reveal');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) {
+    els.forEach(function (el) { el.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+  els.forEach(function (el) { io.observe(el); });
+})();
+</script>
 </body>
 </html>
