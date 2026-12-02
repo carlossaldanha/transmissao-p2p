@@ -1,0 +1,9 @@
+{
+  "name": "transmissao-p2p",
+  "productName": "Transmissao P2P",
+  "version": "1.4.2",
+  "description": "Compartilhe sua tela por um codigo. Sem servidor, sem abrir portas.",
+  "main": "main.js",
+  "author": "Carlos",
+  "license": "MIT"
+}

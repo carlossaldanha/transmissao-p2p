@@ -8,3 +8,10 @@ Compartilhamento de tela direto entre computadores — **sem servidor**, **sem a
 O app é um Electron portátil para Windows x64: baixe o ZIP da release, extraia e rode `Transmissao P2P.exe`.
 
 Sinalização por relays públicos (Trystero/Nostr); a mídia vai P2P via WebRTC (DTLS).
+
+## Codigo
+
+- **Aplicativo desktop** (esta pasta, `app/`): Electron + Trystero, sem servidor.
+  O `.zip` de cada release ja traz uma copia exata do que esta aqui.
+- **Versao web** (navegador, com servidor so de sinalizacao): nao publicada neste
+  repositorio.
